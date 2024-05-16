@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
@@ -8,22 +9,27 @@ public class GridManager : MonoBehaviour
     public GridType gridType;
     public GridLayoutGroup gridLayoutGroup;
     public string word;
-    private Dictionary<char, char> flipMap;
+    string font0Letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    string font1Letters = "!\"#$%&'()*+-./:;<=>?@[\\]^_`{|}~¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿";
+    string font2Letters = "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýä";
+    string font3Letters = "þÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺź";
 
 
     public TMP_Text[] wordGrid;
     public GridData[] grids;
+    int tmpIndex;
+    string tmpWord;
 
     private void OnEnable() {
+
         SetGrid();
     }
 
     void SetGrid(){
-
-        for (int i = 0; i < wordGrid.Length; i++)
-        {
-            wordGrid[i].gameObject.SetActive(false);
-        }
+        
+        // for(int i = 0; i < font0Letters.Length; i++){
+        //     Debug.Log(i + "  -   " + font0Letters[i] + "   " + font1Letters[i] + "   " + font2Letters[i] + "   " + font3Letters[i]);
+        // }
 
         // int gridIndex = (int)gridType;
         int gridIndex = word.Length-1;
@@ -38,16 +44,69 @@ public class GridManager : MonoBehaviour
 
 
         for(int i = 0; i < totalWords; i++){
-            wordGrid[i].text = "WROD";
+            // wordGrid[i].text = "WROD";
+            string tmpWrongWord = "";
+            wordGrid[i].text = word;
             wordGrid[i].fontSize = fontSize;
             wordGrid[i].GetComponent<Button>().onClick.RemoveAllListeners();
             wordGrid[i].GetComponent<Button>().onClick.AddListener(OnWordClick);
-           
+
+            int random = UnityEngine.Random.Range(0, 5);
+            if(random == 3){
+                for (int k = 0; k < font0Letters.Length; k++)
+                {
+                    if (word[0] == font0Letters[k])
+                    {
+                        int randomFont = UnityEngine.Random.Range(1, 4);
+                        if (randomFont == 1) { tmpWrongWord += font1Letters[k]; }
+                        else if (randomFont == 2) { tmpWrongWord += font2Letters[k]; }
+                        else if (randomFont == 3) { tmpWrongWord += font3Letters[k]; }
+                    }
+                }
+            }
+            else{
+                tmpWrongWord += word[0];
+            }
+
+            for(int j = 1; j < word.Length-1; j++){
+                for(int k = 0; k < font0Letters.Length; k++){
+                    if(word[j] == font0Letters[k]){
+                        int randomFont = UnityEngine.Random.Range(1,4);
+                        if(randomFont == 1){tmpWrongWord += font1Letters[k];}
+                        else if(randomFont == 2){tmpWrongWord += font2Letters[k];}
+                        else if(randomFont == 3){tmpWrongWord += font3Letters[k];}
+                    }
+                }
+            }
+
+            random = UnityEngine.Random.Range(0, 5);
+            if (random == 3 && word.Length > 1)
+            {
+                for (int k = 0; k < font0Letters.Length; k++)
+                {
+                    if (word[word.Length-1] == font0Letters[k])
+                    {
+                        int randomFont = UnityEngine.Random.Range(1, 4);
+                        if (randomFont == 1) { tmpWrongWord += font1Letters[k]; }
+                        else if (randomFont == 2) { tmpWrongWord += font2Letters[k]; }
+                        else if (randomFont == 3) { tmpWrongWord += font3Letters[k]; }
+                    }
+                }
+            }
+            else if(word.Length > 1)
+            {
+                tmpWrongWord += word[word.Length - 1];
+            }
+
+            wordGrid[i].text = tmpWrongWord;
+
             wordGrid[i].gameObject.SetActive(true);
         }
 
         int rightIndex = Random.Range(0, totalWords);
+        tmpIndex = rightIndex;
         wordGrid[rightIndex].text = word;
+        tmpWord = wordGrid[rightIndex].gameObject.name;
         wordGrid[rightIndex].gameObject.name = wordGrid[rightIndex].text;
     }
 
@@ -65,34 +124,15 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    void InitializeFlipMap()
-    {
-        flipMap = new Dictionary<char, char>
+    private void OnDisable() {
+        if(wordGrid[tmpIndex].gameObject == null){return;}
+        wordGrid[tmpIndex].gameObject.name = tmpWord;
+        for (int i = 0; i < wordGrid.Length; i++)
         {
-            {'A', '∀'}, {'B', '𐐒'}, {'C', 'Ↄ'}, {'D', '◖'}, {'E', 'Ǝ'}, {'F', 'Ⅎ'}, {'G', '⅁'},
-            {'H', 'H'}, {'I', 'I'}, {'J', 'ſ'}, {'K', '⋊'}, {'L', '˥'}, {'M', 'W'}, {'N', 'И'},
-            {'O', 'O'}, {'P', 'Ԁ'}, {'Q', 'Ὁ'}, {'R', 'ᴚ'}, {'S', 'S'}, {'T', '⊥'}, {'U', '∩'},
-            {'V', 'Λ'}, {'W', 'M'}, {'X', 'X'}, {'Y', '⅄'}, {'Z', 'Z'},
-            {'a', 'ɒ'}, {'b', 'q'}, {'c', 'ɔ'}, {'d', 'p'}, {'e', 'ǝ'}, {'f', 'ɟ'}, {'g', 'ƃ'},
-            {'h', 'ɥ'}, {'i', 'ᴉ'}, {'j', 'ɾ'}, {'k', 'ʞ'}, {'l', 'ן'}, {'m', 'ɯ'}, {'n', 'u'},
-            {'o', 'o'}, {'p', 'd'}, {'q', 'b'}, {'r', 'ɹ'}, {'s', 's'}, {'t', 'ʇ'}, {'u', 'n'},
-            {'v', 'ʌ'}, {'w', 'ʍ'}, {'x', 'x'}, {'y', 'ʎ'}, {'z', 'z'},
-            {'0', '0'}, {'1', '1'}, {'2', '↊'}, {'3', 'Ɛ'}, {'4', 'ᔭ'}, {'5', '5'}, {'6', '9'},
-            {'7', 'Ɫ'}, {'8', '8'}, {'9', '6'}
-        };
-    }
-
-    string FlipText(string text)
-    {
-        char[] charArray = text.ToCharArray();
-        for (int i = 0; i < charArray.Length; i++)
-        {
-            if (flipMap.ContainsKey(charArray[i]))
-            {
-                charArray[i] = flipMap[charArray[i]];
-            }
+            wordGrid[i].GetComponent<Button>().interactable = true;
+            wordGrid[i].gameObject.GetComponent<TextMeshProUGUI>().color = Color.white;
+            wordGrid[i].gameObject.SetActive(false);
         }
-        return new string(charArray);
     }
 }
 
