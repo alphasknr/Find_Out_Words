@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
+using System.Collections;
 
 public class GridManager : MonoBehaviour
 {
@@ -10,8 +11,8 @@ public class GridManager : MonoBehaviour
     public GridType gridType;
     public GridLayoutGroup gridLayoutGroup;
     public string word;
-    public Button hitnBtn;
-    public TMP_Text timerText;
+    public Button hitnBtn, backYesBtn, optionsWinBtn, optionsFailBtn, retryWinBtn, retryFailBtn, levelBtn, nextBtn;
+    public TMP_Text timerText, wordText;
 
 
     public TMP_Text[] wordGrid;
@@ -23,19 +24,26 @@ public class GridManager : MonoBehaviour
 
     List<int> hintList = new List<int>();
     
-    int tmpIndex, loopCount, totalWords;
+    int tmpIndex, totalWords, lives = 5, wrongCount;
     string tmpWord;
     bool timerActive = false;
-    float startTime;
+    float startTime, duration;
 
 
     private void OnEnable() {
 
-        SetGrid();
+        //SetGrid();
     }
 
     private void Start() {
         hitnBtn.onClick.AddListener(OnHintClicked);
+        backYesBtn.onClick.AddListener(OnBackYesClicked);
+        optionsWinBtn.onClick.AddListener(delegate{FlowManager.Instance.optionsPopup.SetActive(true);});
+        optionsFailBtn.onClick.AddListener(delegate{FlowManager.Instance.optionsPopup.SetActive(true);});
+        retryWinBtn.onClick.AddListener(SetGrid);
+        retryFailBtn.onClick.AddListener(SetGrid);
+        levelBtn.onClick.AddListener(OnBackYesClicked);
+        nextBtn.onClick.AddListener(OnNextClicked);
     }
 
     private void Update() {
@@ -50,15 +58,17 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    void SetGrid(){
+    public void SetGrid(){
         // for(int i = 0; i < font0Letters.Length; i++){Debug.Log(i + "  -   " + font0Letters[i] + "   " + font1Letters[i] + "   " + font2Letters[i] + "   " + font3Letters[i]);}
         ClearData();
 
+        wordText.text = word;
         int gridIndex = word.Length-1;
         int charCount = grids[gridIndex].CharCount;
         int columns = grids[gridIndex].Columns;
         int rows = grids[gridIndex].Rows;
         totalWords = columns * rows;
+        duration = grids[gridIndex].duration;
         int fontSize = grids[gridIndex].FontSize;
         gridLayoutGroup.constraintCount = columns;
         gridLayoutGroup.spacing = new Vector2(grids[gridIndex].Xspace,grids[gridIndex].Yspace);
@@ -100,7 +110,6 @@ public class GridManager : MonoBehaviour
             wordGrid[tmpIndex].gameObject.name = "Word (" + i +")";
             wordGrid[i].text = tmpWrongWord;
             wordGrid[i].text = ranWord;
-            // if(wordGrid[i].text != word){ Debug.Log("False");}
             wordGrid[i].gameObject.SetActive(true);
         }
 
@@ -109,6 +118,9 @@ public class GridManager : MonoBehaviour
         wordGrid[rightIndex].text = word;
         tmpWord = wordGrid[rightIndex].gameObject.name;
         wordGrid[rightIndex].gameObject.name = wordGrid[rightIndex].text;
+        FlowManager.Instance.levelScreen.SetActive(false);
+        FlowManager.Instance.hintCoverBtn.gameObject.SetActive(false);
+        FlowManager.Instance.gameScreen.SetActive(true);
         timerActive = true;
         startTime = Time.time;
     }
@@ -119,18 +131,59 @@ public class GridManager : MonoBehaviour
             Debug.Log("Correct Answer");
             timerActive = false;
             wObj.GetComponent<TextMeshProUGUI>().color = Color.green;
+            float finishedTime = Time.time - startTime;
+            int stars = 0;
+            if(finishedTime < duration){
+                stars = 3;
+                FlowManager.Instance.winText.text = "Great! \n You got All 3 Stars";
+            }
+            else if(finishedTime < duration/2){
+                stars = 2;
+                FlowManager.Instance.winText.text = "Finish in " + duration + " Sec for 3 Stars";
+            }
+            else{
+                stars = 1;
+                FlowManager.Instance.winText.text = "Finish in " + duration/2 + " Sec for 2 Stars";
+            }
+            FlowManager.Instance.winStarImage.sprite = FlowManager.Instance.starSprites[stars];
+            Eternals.TotalStars += stars;
+            Eternals.TotalLevels += 1;
+            if(Eternals.BestTime == 0 || Eternals.BestTime > finishedTime){Eternals.BestTime = (int)finishedTime;}
+            if(Eternals.WorstTime == 0 || Eternals.WorstTime < finishedTime){Eternals.WorstTime = (int)finishedTime;}
+            FlowManager.Instance.SavePlayerPrefs();
+            StartCoroutine(WinScreen());
         }
         else
         {
             Debug.Log("Wrong Answer");
+            lives--;
+            FlowManager.Instance.livesText.text = lives + "/5";
+            if(lives == 0){
+                FlowManager.Instance.failPopup.SetActive(true);
+            }
             wObj.GetComponent<Button>().interactable = false;
             wObj.GetComponent<TextMeshProUGUI>().color = Color.red;
             hintList.Add(333);
         }
     }
 
+    IEnumerator WinScreen(){
+        FlowManager.Instance.blocker.SetActive(true);
+        yield return new WaitForSeconds(1.5f);
+        FlowManager.Instance.blocker.SetActive(false);
+        FlowManager.Instance.winPopup.SetActive(true);
+    }
+
     void OnHintClicked(){
+        if(Eternals.Hints < 1){
+            FlowManager.Instance.shopPopup.SetActive(true);
+            return;
+        }
         if(hintList.Count > totalWords - 3){
+            FlowManager.Instance.warningText.text = "No need to use the hints, you can finish the game easily.";
+            FlowManager.Instance.warningPopup.SetActive(true);
+            StopCoroutine(CloseWarning());
+            StartCoroutine(CloseWarning());
             return;
         }
         int rand = UnityEngine.Random.Range(0, totalWords);
@@ -142,6 +195,23 @@ public class GridManager : MonoBehaviour
         wordGrid[rand].GetComponent<Button>().interactable = false;
     }
 
+    IEnumerator CloseWarning(){
+        yield return new WaitForSeconds(1.5f);
+        FlowManager.Instance.warningPopup.SetActive(false);
+    }
+
+    void OnNextClicked(){
+
+    }
+
+
+    void OnBackYesClicked(){
+        ClearData();
+        FlowManager.Instance.gameScreen.SetActive(false);
+        FlowManager.Instance.hintCoverBtn.gameObject.SetActive(true);
+        FlowManager.Instance.levelScreen.SetActive(true);
+    }
+
     void ClearData(){
         for (int i = 0; i < wordGrid.Length; i++)
         {
@@ -149,14 +219,18 @@ public class GridManager : MonoBehaviour
             wordGrid[i].gameObject.GetComponent<TextMeshProUGUI>().color = Color.white;
             wordGrid[i].gameObject.SetActive(false);
         }
+        FlowManager.Instance.winPopup.SetActive(false);
+        FlowManager.Instance.failPopup.SetActive(false);
         hintList.Clear();
+        lives = 5;
+        FlowManager.Instance.livesText.text = lives + "/5";
     }
 }
 
 [System.Serializable]
 public class GridData 
 {
-    public int CharCount, Columns, Rows, FontSize, Xspace, Yspace, Xsize, Ysize;
+    public int CharCount, Columns, Rows, FontSize, Xspace, Yspace, Xsize, Ysize, duration;
 }
 
 public enum GridType

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71c1514a6bd24e1e882cebbe1904ce04, type: 3}
   m_Name: Myfont2-Regular SDF
   m_EditorClassIdentifier: 
-  hashCode: 0
+  hashCode: 161513299
   material: {fileID: 2575689934366343623}
-  materialHashCode: 0
+  materialHashCode: 902084243
   m_Version: 1.1.0
   m_SourceFontFileGUID: 79a5c0d6ff1c0934bb66b9343f6ef668
   m_SourceFontFile_EditorRef: {fileID: 12800000, guid: 79a5c0d6ff1c0934bb66b9343f6ef668, type: 3}
@@ -1808,9 +1808,9 @@ Material:
     - _OutlineWidth: 0
     - _PerspectiveFilter: 0.875
     - _Reflectivity: 10
-    - _ScaleRatioA: 1
-    - _ScaleRatioB: 1
-    - _ScaleRatioC: 1
+    - _ScaleRatioA: 0.90909094
+    - _ScaleRatioB: 0.7386364
+    - _ScaleRatioC: 0.7386364
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0
