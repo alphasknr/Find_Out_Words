@@ -10,6 +10,7 @@ public class Eternals
     public static int WorstTime;
     public static int Hints;
     public static int Coins;
+    public static int AdFree;
 }
 
 public class Codes
@@ -22,5 +23,12 @@ public class Codes
     public const string TotalLevelsCode = "TotalLevels";
     public const string BestTimeCode = "BestTime";
     public const string WorstTimeCode = "WorstTime";
+    public const string ThemeCode = "ThemeCode";
+    public const string WordCode = "WordString";
+    public const string NumberCode = "NumberString";
+    public const string LetterCode = "LetterString";
+    public const string FruitCode = "FruitString";
+    public const string VegCode = "VegString";
+    public const string AdFreeCode = "AdFreeCode";
 }
 

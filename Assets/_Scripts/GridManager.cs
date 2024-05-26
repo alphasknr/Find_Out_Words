@@ -8,23 +8,23 @@ using System.Collections;
 public class GridManager : MonoBehaviour
 {
     public LevelHandler levelScript;
+    public Audiomanager audioScript;
     public GridType gridType;
     public GridLayoutGroup gridLayoutGroup;
     public string word;
     public Button hitnBtn, backYesBtn, optionsWinBtn, optionsFailBtn, retryWinBtn, retryFailBtn, levelBtn, nextBtn;
     public TMP_Text timerText, wordText;
 
-
     public TMP_Text[] wordGrid;
     public GridData[] grids;
     string font0Letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    string font1Letters = "o\"#$%&'()*+-./:;<hi?@[\\Ø0_`{|}~¡¢x¤ä¦§¨©ª«¬­®¯°±²³0µ¶·¸¹º»¼X¾¿";
+    string font1Letters = "o\"#$%&'()*+-./:;<hi?@[\\Ø0_`{|}~¡¢x¤ä¦§¨©ª«¬-®¯°±²³0µ¶·¸¹º»¼X¾¿";
     string font2Letters = "oÁÂÃÄÅÆÇĆÉĈËÌÍÎÏÐhiÓÔÕĔØ0ÚÛÜÝěĜĝĞxĠäåæçèéêëì®îïðñò0ôõö÷øùķ¼Xýä";
     string font3Letters = "oÿĀāĂăĄąĆćĈĉÌÍČčĎhiđÔēĔĕ0ėĘęĚěĜĝĞxĠġĢģĤĥĦħĨĩĪīĬĭĮį0ıĲĳĴĵĶķĸXĺź";
 
     List<int> hintList = new List<int>();
     
-    int tmpIndex, totalWords, lives = 5, wrongCount;
+    int tmpIndex, totalWords, lives = 5, wrongCount, starCount;
     string tmpWord;
     bool timerActive = false;
     float startTime, duration;
@@ -121,32 +121,35 @@ public class GridManager : MonoBehaviour
         FlowManager.Instance.levelScreen.SetActive(false);
         FlowManager.Instance.hintCoverBtn.gameObject.SetActive(false);
         FlowManager.Instance.gameScreen.SetActive(true);
+        FlowManager.Instance.livesBox.SetActive(true);
         timerActive = true;
         startTime = Time.time;
+        FindAnyObjectByType<Admobads>().ShowBanner();
+        FindAnyObjectByType<Admobads>().ShowInterstitialAd();
     }
 
     void OnWordClick(){
         GameObject wObj = EventSystem.current.currentSelectedGameObject;
         if(wObj.name == word){
             Debug.Log("Correct Answer");
+            audioScript.CorrectSound();
             timerActive = false;
             wObj.GetComponent<TextMeshProUGUI>().color = Color.green;
             float finishedTime = Time.time - startTime;
-            int stars = 0;
-            if(finishedTime < duration){
-                stars = 3;
+            if(finishedTime <= duration/2){
+                starCount = 3;
                 FlowManager.Instance.winText.text = "Great! \n You got All 3 Stars";
             }
-            else if(finishedTime < duration/2){
-                stars = 2;
-                FlowManager.Instance.winText.text = "Finish in " + duration + " Sec for 3 Stars";
+            else if(finishedTime <= duration){
+                starCount = 2;
+                FlowManager.Instance.winText.text = "Finish in " + duration/2 + " Sec for 3 Stars";
             }
             else{
-                stars = 1;
-                FlowManager.Instance.winText.text = "Finish in " + duration/2 + " Sec for 2 Stars";
+                starCount = 1;
+                FlowManager.Instance.winText.text = "Finish in " + duration + " Sec for 2 Stars";
             }
-            FlowManager.Instance.winStarImage.sprite = FlowManager.Instance.starSprites[stars];
-            Eternals.TotalStars += stars;
+            FlowManager.Instance.winStarImage.sprite = FlowManager.Instance.starSprites[starCount];
+            Eternals.TotalStars += starCount;
             Eternals.TotalLevels += 1;
             if(Eternals.BestTime == 0 || Eternals.BestTime > finishedTime){Eternals.BestTime = (int)finishedTime;}
             if(Eternals.WorstTime == 0 || Eternals.WorstTime < finishedTime){Eternals.WorstTime = (int)finishedTime;}
@@ -156,9 +159,11 @@ public class GridManager : MonoBehaviour
         else
         {
             Debug.Log("Wrong Answer");
+            audioScript.WrongSound();
             lives--;
             FlowManager.Instance.livesText.text = lives + "/5";
             if(lives == 0){
+                audioScript.FailSound();
                 FlowManager.Instance.failPopup.SetActive(true);
             }
             wObj.GetComponent<Button>().interactable = false;
@@ -166,10 +171,17 @@ public class GridManager : MonoBehaviour
             hintList.Add(333);
         }
     }
+    void OnNextClicked()
+    {
+        FindAnyObjectByType<Admobads>().HideBanner();
+        FindAnyObjectByType<Admobads>().ShowInterstitialAd();
+        levelScript.SaveLevel(starCount);
+    }
 
     IEnumerator WinScreen(){
         FlowManager.Instance.blocker.SetActive(true);
         yield return new WaitForSeconds(1.5f);
+        audioScript.WinSound();
         FlowManager.Instance.blocker.SetActive(false);
         FlowManager.Instance.winPopup.SetActive(true);
     }
@@ -180,6 +192,7 @@ public class GridManager : MonoBehaviour
             return;
         }
         if(hintList.Count > totalWords - 3){
+            
             FlowManager.Instance.warningText.text = "No need to use the hints, you can finish the game easily.";
             FlowManager.Instance.warningPopup.SetActive(true);
             StopCoroutine(CloseWarning());
@@ -200,16 +213,21 @@ public class GridManager : MonoBehaviour
         FlowManager.Instance.warningPopup.SetActive(false);
     }
 
-    void OnNextClicked(){
-
+    void OnBackYesClicked(){
+        FindAnyObjectByType<Admobads>().HideBanner();
+        FindAnyObjectByType<Admobads>().ShowInterstitialAd();
+        StartCoroutine(BacktoLevels());
     }
 
-
-    void OnBackYesClicked(){
+    IEnumerator BacktoLevels(){
+        FlowManager.Instance.loadingScreen.SetActive(true);
+        yield return new WaitForSeconds(1.5f);
         ClearData();
         FlowManager.Instance.gameScreen.SetActive(false);
         FlowManager.Instance.hintCoverBtn.gameObject.SetActive(true);
         FlowManager.Instance.levelScreen.SetActive(true);
+        FlowManager.Instance.loadingScreen.SetActive(false);
+        FlowManager.Instance.livesBox.SetActive(false);
     }
 
     void ClearData(){
@@ -219,8 +237,8 @@ public class GridManager : MonoBehaviour
             wordGrid[i].gameObject.GetComponent<TextMeshProUGUI>().color = Color.white;
             wordGrid[i].gameObject.SetActive(false);
         }
-        FlowManager.Instance.winPopup.SetActive(false);
-        FlowManager.Instance.failPopup.SetActive(false);
+        // FlowManager.Instance.winPopup.SetActive(false);
+        // FlowManager.Instance.failPopup.SetActive(false);
         hintList.Clear();
         lives = 5;
         FlowManager.Instance.livesText.text = lives + "/5";
