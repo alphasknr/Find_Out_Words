@@ -9,7 +9,6 @@ using UnityEngine.SocialPlatforms;
 
 public class PlayGamesManager : MonoBehaviour
 {
-    public TextMeshProUGUI DetailsText;
     public Button gpgsSignin;
 
     public bool isLogin = false;
@@ -17,7 +16,7 @@ public class PlayGamesManager : MonoBehaviour
     void Start()
     {
         gpgsSignin.onClick.AddListener(ShowLeaderboard);
-        if(!isLogin){ SignIn();}
+        SignIn();
     }
 
     public void SignIn()
@@ -38,13 +37,13 @@ public class PlayGamesManager : MonoBehaviour
             string ImgUrl = PlayGamesPlatform.Instance.GetUserImageUrl();
 
 
-            DetailsText.text = "Success \n "+name;
+            Debug.Log("Success " + name);
 
         }
         else
         {
             isLogin = false;
-            DetailsText.text = "Sign in Failed!!";
+            Debug.Log("Login Failed  " + name);
 
             // Disable your integration with Play Games Services or show a login button
             // to ask users to sign-in. Clicking it should call
@@ -57,15 +56,15 @@ public class PlayGamesManager : MonoBehaviour
     }
 
     public void GPGSCheckAchievements(){
-        int f = Eternals.TotalLevels;
-        LeaderboardPostScore(f);
-        // if(f >= 1){DoGrantAchievement(GPGSIds.achievement_firstflag);}
-        // else if(f == 10){DoGrantAchievement(GPGSIds.achievement_decaflags);}
-        // else if(f == 25){DoGrantAchievement(GPGSIds.achievement_silverflags);}
-        // else if(f == 50){DoGrantAchievement(GPGSIds.achievement_halfcenturyflags);}
-        // else if(f == 75){DoGrantAchievement(GPGSIds.achievement_jubileeflags);}
-        // else if(f == 100){DoGrantAchievement(GPGSIds.achievement_centuryflags);}
-        // else if(f == 150){DoGrantAchievement(GPGSIds.achievement_sesquicentennialflags);}
+        int s = Eternals.TotalStars;
+        int l = Eternals.TotalLevels;
+        LeaderboardPostStars(s);
+        LeaderboardPostLevels(l);
+        if(s == 100){DoGrantAchievement(GPGSIds.achievement_100_stars);}
+        else if(s == 500){DoGrantAchievement(GPGSIds.achievement_500_stars);}
+        else if(s == 1000){DoGrantAchievement(GPGSIds.achievement_1000_stars);}
+        else if(s == 2500){DoGrantAchievement(GPGSIds.achievement_2500_stars);}
+        else if(s == 4000){DoGrantAchievement(GPGSIds.achievement_4000_stars);}
     }
 
     public void DoGrantAchievement(string pAchievement){
@@ -80,17 +79,33 @@ public class PlayGamesManager : MonoBehaviour
     }
 
     public void ShowLeaderboard(){
+        if(!isLogin){SignIn();}
         Social.ShowLeaderboardUI();
     }
 
-    public void LeaderboardPostScore(int pScore){
-        // Social.ReportScore(pScore, GPGSIds.leaderboard_flagscoreleaderboard, (bool Success) => {
-        //     if(Success){
-        //         Debug.Log(pScore + " Posted");
-        //     }
-        //     else{
-        //         Debug.Log("Score is not Posted");
-        //     }
-        // });
+    public void LeaderboardPostStars(int pScore){
+        Social.ReportScore(pScore, GPGSIds.leaderboard_most_number_of_stars_earned, (bool Success) => {
+            if(Success){
+                Debug.Log(pScore + " Posted");
+            }
+            else{
+                Debug.Log("Score is not Posted");
+            }
+        });
+    }
+
+    public void LeaderboardPostLevels(int pScore)
+    {
+        Social.ReportScore(pScore, GPGSIds.leaderboard_most_number_of_levels_played, (bool Success) =>
+        {
+            if (Success)
+            {
+                Debug.Log(pScore + " Posted");
+            }
+            else
+            {
+                Debug.Log("Score is not Posted");
+            }
+        });
     }
 }

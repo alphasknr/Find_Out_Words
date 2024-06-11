@@ -1,4 +1,5 @@
 
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -43,7 +44,7 @@ public class FlowManager: MonoBehaviour
         Eternals.TotalStars = PlayerPrefs.GetInt(Codes.TotalStarsCode);
         Eternals.TotalLevels = PlayerPrefs.GetInt(Codes.TotalLevelsCode);
         Eternals.TotalHints = PlayerPrefs.GetInt(Codes.TotalHintsCode);
-        Eternals.TotalCoins = PlayerPrefs.GetInt(Codes.TotalCoinsCode);
+        Eternals.TotalCoins = PlayerPrefs.GetInt(Codes.TotalCoinsCode,0);
         Eternals.BestTime = PlayerPrefs.GetInt(Codes.BestTimeCode);
         Eternals.WorstTime = PlayerPrefs.GetInt(Codes.WorstTimeCode);
         Eternals.Coins = PlayerPrefs.GetInt(Codes.CoinCode);

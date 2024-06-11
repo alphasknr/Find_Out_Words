@@ -24,7 +24,7 @@ public class GridManager : MonoBehaviour
 
     List<int> hintList = new List<int>();
     
-    int tmpIndex, totalWords, lives = 5, wrongCount, starCount;
+    int tmpIndex, totalWords, lives = 1, wrongCount, starCount;
     string tmpWord;
     bool timerActive = false;
     float startTime, duration;
@@ -136,21 +136,22 @@ public class GridManager : MonoBehaviour
             timerActive = false;
             wObj.GetComponent<TextMeshProUGUI>().color = Color.green;
             float finishedTime = Time.time - startTime;
-            if(finishedTime <= duration/2){
+            if(finishedTime <= 20){
                 starCount = 3;
                 FlowManager.Instance.winText.text = "Great! \n You got All 3 Stars";
             }
-            else if(finishedTime <= duration){
+            else if(finishedTime <= 40){
                 starCount = 2;
-                FlowManager.Instance.winText.text = "Finish in " + duration/2 + " Sec for 3 Stars";
+                FlowManager.Instance.winText.text = "Finish in 20 Sec for 3 Stars";
             }
             else{
                 starCount = 1;
-                FlowManager.Instance.winText.text = "Finish in " + duration + " Sec for 2 Stars";
+                FlowManager.Instance.winText.text = "Finish in 40 Sec for 2 Stars";
             }
             FlowManager.Instance.winStarImage.sprite = FlowManager.Instance.starSprites[starCount];
             Eternals.TotalStars += starCount;
             Eternals.TotalLevels += 1;
+            FindAnyObjectByType<PlayGamesManager>().GPGSCheckAchievements();
             if(Eternals.BestTime == 0 || Eternals.BestTime > finishedTime){Eternals.BestTime = (int)finishedTime;}
             if(Eternals.WorstTime == 0 || Eternals.WorstTime < finishedTime){Eternals.WorstTime = (int)finishedTime;}
             FlowManager.Instance.SavePlayerPrefs();
@@ -161,7 +162,7 @@ public class GridManager : MonoBehaviour
             Debug.Log("Wrong Answer");
             audioScript.WrongSound();
             lives--;
-            FlowManager.Instance.livesText.text = lives + "/5";
+            FlowManager.Instance.livesText.text = lives + "/1";
             if(lives == 0){
                 audioScript.FailSound();
                 FlowManager.Instance.failPopup.SetActive(true);
@@ -240,8 +241,8 @@ public class GridManager : MonoBehaviour
         // FlowManager.Instance.winPopup.SetActive(false);
         // FlowManager.Instance.failPopup.SetActive(false);
         hintList.Clear();
-        lives = 5;
-        FlowManager.Instance.livesText.text = lives + "/5";
+        lives = 1;
+        FlowManager.Instance.livesText.text = lives + "/1";
     }
 }
 

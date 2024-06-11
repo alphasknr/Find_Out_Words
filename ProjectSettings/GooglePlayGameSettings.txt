@@ -1,2 +1,9 @@
 lastUpgrade=01101
 proj.pluginVersion=0.11.01
+proj.AppId=584912017606
+and.BundleId=com.AlphaStudios.FindOutWords
+proj.classDir=Assets
+proj.ConstantsClassName=GPGSIds
+and.ResourceData=%3c%3fxml+version%3d%221.0%22+encoding%3d%22utf-8%22%3f%3e%0d%0a%3c%21--Google+Play+game+services+IDs.+Save+this+file+as+res%2fvalues%2fgames-ids.xml+in+your+project.--%3e%0d%0a%3cresources%3e%0d%0a++%3c%21--app_id--%3e%0d%0a++%3cstring+name%3d%22app_id%22+translatable%3d%22false%22%3e584912017606%3c%2fstring%3e%0d%0a++%3c%21--package_name--%3e%0d%0a++%3cstring+name%3d%22package_name%22+translatable%3d%22false%22%3ecom.AlphaStudios.FindOutWords%3c%2fstring%3e%0d%0a++%3c%21--achievement+100+Stars--%3e%0d%0a++%3cstring+name%3d%22achievement_100_stars%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQAw%3c%2fstring%3e%0d%0a++%3c%21--achievement+500+Stars--%3e%0d%0a++%3cstring+name%3d%22achievement_500_stars%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQBA%3c%2fstring%3e%0d%0a++%3c%21--achievement+1000+Stars--%3e%0d%0a++%3cstring+name%3d%22achievement_1000_stars%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQBQ%3c%2fstring%3e%0d%0a++%3c%21--achievement+2500+Stars--%3e%0d%0a++%3cstring+name%3d%22achievement_2500_stars%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQBg%3c%2fstring%3e%0d%0a++%3c%21--achievement+4000+Stars--%3e%0d%0a++%3cstring+name%3d%22achievement_4000_stars%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQBw%3c%2fstring%3e%0d%0a++%3c%21--leaderboard+Most+Number+of+Levels+Played--%3e%0d%0a++%3cstring+name%3d%22leaderboard_most_number_of_levels_played%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQAQ%3c%2fstring%3e%0d%0a++%3c%21--leaderboard+Most+Number+Of+Stars+Earned--%3e%0d%0a++%3cstring+name%3d%22leaderboard_most_number_of_stars_earned%22+translatable%3d%22false%22%3eCgkIxrHk-4IREAIQAg%3c%2fstring%3e%0d%0a%3c%2fresources%3e
+and.ClientId=584912017606-rf5e1mheqb9fko0vdobt1igs160ovat4.apps.googleusercontent.com
+android.SetupDone=true

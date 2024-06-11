@@ -285,9 +285,17 @@ public class Admobads : MonoBehaviour
         else
         {
             // print("Rewarded ad not ready");
-            
+            FlowManager.Instance.warningText.text = "Rewarded Ad is not Loaded, Try Again!";
+            StartCoroutine(CloseWarning());
         }
-    } 
+    }
+
+    IEnumerator CloseWarning()
+    {
+        FlowManager.Instance.warningPopup.SetActive(true);
+        yield return new WaitForSeconds(1.5f);
+        FlowManager.Instance.warningPopup.SetActive(false);
+    }
 
     public void RewardedAdEvents(RewardedAd ad)
     {

@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,6 +14,7 @@ public class LevelHandler : MonoBehaviour
     public GameObject levelPrefab, prefabParent;
     public TMP_Text levelTitle;
     public Scrollbar scrollBar;
+    
 
     List<int> wordL = new List<int>(); List<string> wordW = new List<string>(); List<int> wordS = new List<int>(); List<int> wordT = new List<int>();
     List<int> numL = new List<int>(); List<int> numN = new List<int>(); List<int> numS = new List<int>(); List<int> numW = new List<int>();
@@ -61,14 +61,15 @@ public class LevelHandler : MonoBehaviour
     }
 
     void OnBackBtnClicked(){
+        DeletePreviousLevels();
         FlowManager.Instance.menuScreen.SetActive(true);
         FlowManager.Instance.levelScreen.SetActive(false);
     }
 
     IEnumerator OnGenreClicked(){
         FlowManager.Instance.loadingScreen.SetActive(true);
-        // yield return new WaitUntil(() => isLevelsLoaded);
-        yield return new WaitForSeconds(1f);
+        yield return new WaitUntil(() => isLevelsLoaded);
+        // yield return new WaitForSeconds(1f);
         FlowManager.Instance.gameScreen.SetActive(false);
         FlowManager.Instance.menuScreen.SetActive(false);
         FlowManager.Instance.livesBox.SetActive(false);
@@ -84,46 +85,52 @@ public class LevelHandler : MonoBehaviour
         gridScript.SetGrid();
     }
 
-    void SetScrollValue(int pMaxLevels){
-        float rowValue = 3f/pMaxLevels;
+    IEnumerator SetScrollValue(int pMaxLevels){
+        scrollBar.enabled = false;
+        float rowValue = 3f / pMaxLevels;
         float rowNumber = (float)maxLevelIndex/3;
-        if((maxLevelIndex+1)%3 == 0){rowNumber = (maxLevelIndex+1)/3;}
-        else if((maxLevelIndex+2)%3 == 0){rowNumber = (maxLevelIndex+2)/3;}
+        if((maxLevelIndex + 1) % 3 == 0){rowNumber = (maxLevelIndex + 1) / 3;}
+        else if((maxLevelIndex + 2) % 3 == 0){rowNumber = (maxLevelIndex + 2) / 3;}
         float scrollValue = 1f -  rowValue * (rowNumber-1);
-        Debug.Log("SV = " + scrollValue + "RV = " + rowValue);
+        // Debug.Log("SV = " + scrollValue + "RV = " + rowValue + " Max Level Index is " + maxLevelIndex);
         scrollValue = Mathf.Clamp(scrollValue, 0f, 1f);
+        yield return null;
         scrollBar.value = scrollValue;
+        scrollBar.enabled = true;
+        Canvas.ForceUpdateCanvases();
+        // Debug.Log(scrollBar.value);
     }
 
     IEnumerator GenerateWordLevels(){
-        DeletePreviousLevels();
         StartCoroutine(OnGenreClicked());
+        DeletePreviousLevels();
         genreIndex = 1;
         string jsonString = LevelDataString();
         WordJson JsonData = JsonUtility.FromJson<WordJson>(jsonString);
         foreach (var item in JsonData.WordsData) { wordL.Add(item.L); wordW.Add(item.W); wordS.Add(item.S); wordT.Add(item.T); }
-        
+        // Debug.Log(wordL.Count);
         for (int i = 0; i < wordL.Count; i++)
         {
+            // Debug.Log("Inside Loop");
             GameObject lGo = Instantiate(levelPrefab, prefabParent.transform);
             lGo.name = wordL[i].ToString();
             lGo.GetComponent<Level>().levelBg.gameObject.name = wordW[i] + "-" + i;
             lGo.GetComponent<Level>().levelBg.sprite = FlowManager.Instance.levelBgSprite;
             lGo.GetComponent<Level>().lvlNumber.text = wordL[i].ToString();
-            lGo.GetComponent<Level>().lvlName.text = wordW[i];
+            lGo.GetComponent<Level>().lvlName.text = wordW[i].ToString();
             lGo.GetComponent<Level>().levelStars.sprite = FlowManager.Instance.starSprites[wordT[i]];
             if(wordS[i] == 1){lGo.GetComponent<Level>().cover.SetActive(false); maxLevelIndex++;}
             tempLevels.Add(lGo);
-            if (i % 10 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
+            if (i % 50 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
         }
         levelTitle.text = "words";
-        SetScrollValue(2000);
+        StartCoroutine(SetScrollValue(wordL.Count));
         isLevelsLoaded = true;
     }
 
     IEnumerator GenerateNumberLevels(){
-        DeletePreviousLevels();
         StartCoroutine(OnGenreClicked());
+        DeletePreviousLevels();
         genreIndex = 2;
         string jsonString = LevelDataString();
         NumJson JsonData = JsonUtility.FromJson<NumJson>(jsonString);
@@ -132,24 +139,24 @@ public class LevelHandler : MonoBehaviour
         for (int i = 0; i < numL.Count; i++)
         {
             GameObject lGo = Instantiate(levelPrefab, prefabParent.transform);
-            lGo.GetComponent<Level>().levelBg.gameObject.name = numN[i] + "-" + i;
             lGo.name = numL[i].ToString();
+            lGo.GetComponent<Level>().levelBg.gameObject.name = numN[i] + "-" + i;
             lGo.GetComponent<Level>().levelBg.sprite = FlowManager.Instance.levelBgSprite;
             lGo.GetComponent<Level>().lvlNumber.text = numL[i].ToString();
             lGo.GetComponent<Level>().lvlName.text = numN[i].ToString();
             lGo.GetComponent<Level>().levelStars.sprite = FlowManager.Instance.starSprites[numW[i]];
-            if (numS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); }
+            if (numS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); maxLevelIndex++; }
             tempLevels.Add(lGo);
-            if (i % 10 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
+            if (i % 50 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
         }
         levelTitle.text = "Numbers";
-        SetScrollValue(1000);
+        StartCoroutine(SetScrollValue(numL.Count));
         isLevelsLoaded = true;
     }
 
     IEnumerator GenerateLetterLevels(){
-        DeletePreviousLevels();
         StartCoroutine(OnGenreClicked());
+        DeletePreviousLevels();
         genreIndex = 3;
         string jsonString = LevelDataString();
         LetJson JsonData = JsonUtility.FromJson<LetJson>(jsonString);
@@ -164,12 +171,12 @@ public class LevelHandler : MonoBehaviour
             lGo.GetComponent<Level>().lvlNumber.text = letL[i].ToString();
             lGo.GetComponent<Level>().lvlName.text = letC[i].ToString();
             lGo.GetComponent<Level>().levelStars.sprite = FlowManager.Instance.starSprites[letW[i]];
-            if (letS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); }
+            if (letS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); maxLevelIndex++;}
             tempLevels.Add(lGo);
-            if (i % 10 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
+            if (i % 50 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
         }
         levelTitle.text = "Letters";
-        SetScrollValue(1000);
+        StartCoroutine(SetScrollValue(letL.Count));
         isLevelsLoaded = true;
     }
 
@@ -190,12 +197,12 @@ public class LevelHandler : MonoBehaviour
             lGo.GetComponent<Level>().lvlNumber.text = fruL[i].ToString();
             lGo.GetComponent<Level>().lvlName.text = fruN[i].ToString();
             lGo.GetComponent<Level>().levelStars.sprite = FlowManager.Instance.starSprites[fruW[i]];
-            if (fruS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); }
+            if (fruS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); maxLevelIndex++; }
             tempLevels.Add(lGo);
-            if (i % 10 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
+            if (i % 50 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
         }
         levelTitle.text = "Fruits";
-        SetScrollValue(50);
+        StartCoroutine(SetScrollValue(fruL.Count));
         isLevelsLoaded = true;
     }
 
@@ -218,15 +225,15 @@ public class LevelHandler : MonoBehaviour
             lGo.GetComponent<Level>().levelStars.sprite = FlowManager.Instance.starSprites[vegW[i]];
             if (vegS[i] == 1) { lGo.GetComponent<Level>().cover.SetActive(false); maxLevelIndex = i; }
             tempLevels.Add(lGo);
-            if (i % 10 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
+            if (i % 50 == 0) { yield return new WaitForSeconds(0.01f); } // Adjust this number based on performance
         }
         levelTitle.text = "Vegetables";
-        SetScrollValue(50);
+        StartCoroutine(SetScrollValue(vegL.Count));
         isLevelsLoaded = true;
     }
 
     public void SaveLevel(int pStars){
-        // Debug.Log("next 2 and genre index is " + genreIndex);
+         Debug.Log(wordL.Count + "next 2 and genre index is " + genreIndex);
         if (genreIndex == 1){
             try{wordS[levelIndex+1] = 1;} catch{Debug.Log("Complete");}
             if(wordT[levelIndex] > pStars){pStars = wordT[levelIndex];}
@@ -293,6 +300,7 @@ public class LevelHandler : MonoBehaviour
             PlayerPrefs.SetString(Codes.VegCode, dataString);
             StartCoroutine(GenerateVegLevels());
         }
+        // DeletePreviousLevels();
     }
 
     public string LevelDataString(){
@@ -321,6 +329,11 @@ public class LevelHandler : MonoBehaviour
     }
 
     void DeletePreviousLevels(){
+        wordL.Clear(); wordS.Clear(); wordT.Clear(); wordW.Clear(); wordLevels.Clear();
+        numL.Clear(); numN.Clear(); numS.Clear(); numW.Clear(); numLevels.Clear();
+        letL.Clear(); letS.Clear(); letW.Clear(); letC.Clear(); letLevels.Clear();
+        fruL.Clear(); fruS.Clear(); fruW.Clear(); fruN.Clear(); fruitLevels.Clear();
+        vegL.Clear(); vegS.Clear(); vegW.Clear(); vegN.Clear(); vegLevels.Clear();
         isLevelsLoaded = false;
         maxLevelIndex = 0;
         for(int i = 0; i < tempLevels.Count; i++){
